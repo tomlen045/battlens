@@ -1,0 +1,17 @@
+{
+ "cycle": "97",
+ "design_cycle": "1000",
+ "official_health": "97",
+ "manual_health": "90.8",
+ "score": "60",
+ "pin_name": "i4Tools",
+ "pin_hours": "814",
+ "darkwake": "263",
+ "sleep_n": "264",
+ "switch_n": "55",
+ "short_sleep": "31",
+ "selftest": "17/17",
+ "full_charge": "5231",
+ "design_cap": "5760",
+ "log_span": "2026-12-18 16:30 → 2026-12-25 "
+}
