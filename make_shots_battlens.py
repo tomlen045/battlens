@@ -143,13 +143,14 @@ def main():
 
     def grab(text, start, end):
         ls = text.splitlines()
-        try:
-            i = ls.index(start)
-        except ValueError:
-            i = 0
-        try:
-            j = ls.index(end)
-        except ValueError:
+        # strip 后前缀匹配: 标记行带缩进/后缀(如"   ! BL-06 x""【卫生分】60 / 100"),
+        # 精确 index 匹配不上会回退 i=0 抓全文
+        i = next((k for k, l in enumerate(ls)
+                  if l.strip().startswith(start.strip())), 0)
+        if end:
+            j = next((k for k, l in enumerate(ls)
+                      if k > i and l.strip().startswith(end.strip())), len(ls))
+        else:
             j = len(ls)
         return "\n".join(ls[i:j])
 
@@ -187,7 +188,7 @@ def main():
            "python3 battlens.py selftest && python3 battlens.py demo")
 
     # ---- shot 7: baseline 阈值覆盖 (BL-06 阈值 10 → 同数据翻红)
-    part7 = grab(base_out, "   ! BL-06", "")
+    part7 = grab(base_out, "! BL-06", "结论")
     if not part7.strip():
         part7 = "\n".join(l for l in base_out.splitlines()
                           if "BL-06" in l or "卫生分" in l)

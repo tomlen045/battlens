@@ -14,7 +14,7 @@ Linux / 命令缺失 / 权限受限时对应采集面自动跳过，报告器照
 
 ```bash
 curl -fsSL https://gcore.jsdelivr.net/gh/tomlen045/battlens@main/battlens.py -o battlens.py
-python3 battlens.py selftest   # 16/16 PASS 再用
+python3 battlens.py selftest   # 17/17 PASS 再用
 python3 battlens.py report     # 全量病历
 ```
 
@@ -57,7 +57,7 @@ python3 battlens.py report            # 全量病历 + 14 类判决 + 卫生分
 python3 battlens.py history --days 7  # 睡眠/暗醒/切换时间线
 python3 battlens.py hogs              # 前台功耗样本 top 8
 python3 battlens.py json              # 机器可读全量输出 (序列号同样掩码)
-python3 battlens.py selftest          # 16/16 离线不变量自测
+python3 battlens.py selftest          # 17/17 离线不变量自测
 python3 battlens.py demo              # 偏态演示: 220 条正常记录里藏 3 类异常, 全部点名
 ```
 

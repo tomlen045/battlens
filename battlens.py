@@ -38,7 +38,7 @@ import re
 import subprocess
 import sys
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 P1, P2, P3, INFO = "P1", "P2", "P3", "INFO"
 DEFAULTS = {
@@ -995,6 +995,16 @@ def selftest():
     check("I-17", not _sane_meter(18446744073709547436, 13221)
           and _sane_meter(228, 13221)
           and not _sane_meter(None, 13221))
+    # I-18 argparse 双层选项不被子层覆盖 (0.1.0 实录: --baseline 文件 report 静默失效)
+    cm = argparse.ArgumentParser(add_help=False)
+    cm.add_argument("--baseline", default=argparse.SUPPRESS)
+    ap = argparse.ArgumentParser(add_help=False, parents=[cm])
+    sp = ap.add_subparsers(dest="cmd")
+    sp.add_parser("go", parents=[cm])
+    ok_args = ap.parse_args(["--baseline", "f.json", "go"])
+    bad_args = ap.parse_args(["go"])
+    check("I-18", getattr(ok_args, "baseline", None) == "f.json"
+          and getattr(bad_args, "baseline", None) is None)
     return passed, passed + len(failed), failed
 
 
@@ -1088,9 +1098,11 @@ def load_baseline(path):
 
 def main():
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--days", type=int, default=None,
+    # 默认 SUPPRESS: common 同时挂在主 parser 与子 parser 上, 若子层 default=None,
+    # 主层已解析到的 --days/--baseline 会被子层静默覆盖 (0.1.0 实录: --baseline 文件 report 不生效)
+    common.add_argument("--days", type=int, default=argparse.SUPPRESS,
                         help="日志窗口天数 (默认 7)")
-    common.add_argument("--baseline", default=None,
+    common.add_argument("--baseline", default=argparse.SUPPRESS,
                         help="阈值覆盖 JSON 文件路径")
     ap = argparse.ArgumentParser(
         prog="battlens", description="macOS 电池病历镜 (只读)",
@@ -1113,8 +1125,9 @@ def main():
         sys.exit(0 if not failed else 1)
     if args.cmd == "demo":
         sys.exit(demo())
-    th = load_baseline(args.baseline) if args.baseline else dict(DEFAULTS)
-    if args.days:
+    th = load_baseline(getattr(args, "baseline", None)) if \
+        getattr(args, "baseline", None) else dict(DEFAULTS)
+    if getattr(args, "days", None):
         th["days"] = args.days
     if args.cmd == "hogs":
         print(render_hogs(collect_hogs(th["hogs_n"])))
