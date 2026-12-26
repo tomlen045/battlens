@@ -33,6 +33,8 @@ for p in PATHS:
     except OSError as e:
         issues.append((p, "READ-FAIL", str(e)))
         continue
+    # URL 先剥离: git SHA/jsDelivr 锚是公开信息, 不是 token; 其余正文再扫
+    text = re.sub(r"https?://\S+", "", text)
     for pat, label in PATTERNS:
         for m in re.finditer(pat, text):
             s = max(0, m.start() - 25)
